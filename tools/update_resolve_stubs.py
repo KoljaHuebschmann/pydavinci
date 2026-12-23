@@ -47,6 +47,15 @@ DEPRECATED: Dict[str, List[str]] = {
         "def GetNumNodes(self) -> int: ...",
         "def SetLUT(self, nodeIndex: int, lutPath: str) -> bool: ...",
         "def GetLUT(self, nodeIndex: int) -> str: ...",
+        "def GetLeftOffset(self, subframePrecision = False) -> float: ...",
+        "def GetRightOffset(self, subframePrecision = False) -> float: ...",
+        "def SetLeftOffset(self, offset: float, subframePrecision = False, updateLinkedItems = True) -> bool: ...",
+        "def SetRightOffset(self, offset: float, subframePrecision = False, updateLinkedItems = True) -> bool: ...",
+    ],
+    "PyRemoteProjectManager": [
+        "def GetCurrentDatabase(self) -> DatabaseInfo: ...",
+        "def GetDatabaseList(self) -> list[DatabaseInfo]: ...",
+        "def SetCurrentDatabase(self, dbInfo: DatabaseInfo) -> bool: ..."
     ],
 }
 
