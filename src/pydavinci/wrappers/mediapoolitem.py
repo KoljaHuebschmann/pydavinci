@@ -9,9 +9,12 @@ if TYPE_CHECKING:
     from pydavinci.wrappers._resolve_stubs import (
         DeblurOptions,
         ExportFrameOptions,
+        ExportThumbnailsOptions,
+        ExportThumbnailsResult,
         PyRemoteMediaPoolItem,
         Transcription,
     )
+    from pydavinci.wrappers.compoundclip import CompoundClip
     from pydavinci.wrappers.folder import Folder
     from pydavinci.wrappers.photoalbum import PhotoAlbum
     from pydavinci.wrappers.timeline import Timeline
@@ -304,6 +307,19 @@ class MediaPoolItem:
         album = self._obj.GetPhotoAlbum()
         return PhotoAlbum(album) if album else None
 
+    @property
+    def compound_clip(self) -> Optional["CompoundClip"]:
+        """
+        Returns the ``CompoundClip`` of a compound clip item
+
+        Returns:
+            Optional[CompoundClip]: compound clip, ``None`` if this is no compound clip
+        """
+        from pydavinci.wrappers.compoundclip import CompoundClip
+
+        clip = self._obj.GetCompoundClip()
+        return CompoundClip(clip) if clip else None
+
     def get_third_party_metadata(
         self, metadata_key: Optional[str] = None
     ) -> Union[str, Dict[Any, Any]]:
@@ -353,6 +369,23 @@ class MediaPoolItem:
         if options is None:
             return self._obj.ExportFrame(frame_offset)
         return self._obj.ExportFrame(frame_offset, options)
+
+    def export_thumbnails(
+        self, frames: List[int], options: Optional["ExportThumbnailsOptions"] = None
+    ) -> "ExportThumbnailsResult":
+        """
+        Renders ``frames`` into a single grid image
+
+        Args:
+            frames (List[int]): 0-based frame offsets from the clip start, filled in the given order
+            options (dict, optional): same as ``export_frame``
+
+        Returns:
+            dict: ``success``, ``error`` and ``data`` (base64 image for ``"encodedString"``)
+        """
+        if options is None:
+            return self._obj.ExportThumbnails(frames)
+        return self._obj.ExportThumbnails(frames, options)
 
     def transcribe_audio(
         self, speaker_detection: Optional[bool] = None, as_nested_clip: bool = False
@@ -463,7 +496,9 @@ class MediaPoolItem:
         """
         return self._obj.ClearAudioClassification()
 
-    def analyze_for_intellisearch(self, identify_faces: bool = False, better_mode: bool = False) -> bool:
+    def analyze_for_intellisearch(
+        self, identify_faces: bool = False, better_mode: bool = False
+    ) -> bool:
         """
         Performs IntelliSearch analysis on this clip (Resolve Studio). Requires the Extras download
         "AI IntelliSearch - Faster" (``better_mode=False``) or "- Better" (``better_mode=True``).

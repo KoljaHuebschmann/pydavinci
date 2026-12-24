@@ -58,7 +58,9 @@ class MediaPool:
         """
         return Folder(self._obj.AddSubFolder(parent_folder._obj, folder_name))
 
-    def create_empty_timeline(self, timeline_name: str, timecode: Optional[str] = None) -> "Timeline":
+    def create_empty_timeline(
+        self, timeline_name: str, timecode: Optional[str] = None
+    ) -> "Timeline":
         """
         Creates empty timeline in current folder
 
@@ -508,7 +510,9 @@ class MediaPool:
         Returns:
             MediaPoolItem: stereo clip
         """
-        return MediaPoolItem(self._obj.CreateStereoClip(get_resolveobj(left), get_resolveobj(right)))
+        return MediaPoolItem(
+            self._obj.CreateStereoClip(get_resolveobj(left), get_resolveobj(right))
+        )
 
     def create_multicam_clip(
         self, clips: List["MediaPoolItem"], options: "MulticamOptions"

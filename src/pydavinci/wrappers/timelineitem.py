@@ -10,15 +10,19 @@ from pydavinci.wrappers.marker import MarkerCollection
 from pydavinci.wrappers.mediapoolitem import MediaPoolItem
 
 if TYPE_CHECKING:
+    from pydavinci.wrappers.compoundclip import CompoundClip
     from pydavinci.wrappers._resolve_stubs import (  # type: ignore
         CopyAttributesOptions,
         ExportFrameOptions,
+        ExportThumbnailsOptions,
+        ExportThumbnailsResult,
         FadeInfo,
         OutputBlanking,
         PyRemoteTimelineItem,
         RemoveSilenceOptions,
         SmartSwitchSettings,
         SpeedOptions,
+        ThumbnailFrame,
         TimelineItemPosition,
         TimelineItemProperties,
         TransitionOptions,
@@ -101,6 +105,38 @@ class TimelineItem(FusionCompMixin, EffectMixin, GradeMixin):
             int: end frame position
         """
         return self._obj.GetEnd()
+
+    def set_start(
+        self, start_frame: float, subframe_precision: bool = False, update_linked_items: bool = True
+    ) -> bool:
+        """
+        Trims or extends the item's start to the given timeline frame. Extending over adjacent items overwrites them.
+
+        Args:
+            start_frame (float): timeline frame to set the start to
+            subframe_precision (bool, optional): allow fractional frames. Defaults to ``False``.
+            update_linked_items (bool, optional): adjust linked items too. Defaults to ``True``.
+
+        Returns:
+            bool: ``True`` if successful, ``False`` otherwise
+        """
+        return self._obj.SetStart(start_frame, subframe_precision, update_linked_items)
+
+    def set_end(
+        self, end_frame: float, subframe_precision: bool = False, update_linked_items: bool = True
+    ) -> bool:
+        """
+        Trims or extends the item's end to the given timeline frame. Extending over adjacent items overwrites them.
+
+        Args:
+            end_frame (float): timeline frame to set the end to
+            subframe_precision (bool, optional): allow fractional frames. Defaults to ``False``.
+            update_linked_items (bool, optional): adjust linked items too. Defaults to ``True``.
+
+        Returns:
+            bool: ``True`` if successful, ``False`` otherwise
+        """
+        return self._obj.SetEnd(end_frame, subframe_precision, update_linked_items)
 
     @property
     def left_offset(self) -> int:
@@ -308,6 +344,31 @@ class TimelineItem(FusionCompMixin, EffectMixin, GradeMixin):
             MediaPoolItem: ``MediaPoolItem``
         """
         return MediaPoolItem(self._obj.GetMediaPoolItem())
+
+    @property
+    def compound_clip(self) -> "Optional[CompoundClip]":
+        """
+        Get the Compound Clip backing this timeline item.
+
+        Returns:
+            Optional[CompoundClip]: ``CompoundClip``, or None if the item is not a compound clip
+        """
+        from pydavinci.wrappers.compoundclip import CompoundClip
+
+        clip = self._obj.GetCompoundClip()
+        return CompoundClip(clip) if clip else None
+
+    def decompose_in_place(self, decompose_linked_items: bool = False) -> bool:
+        """
+        Decomposes this item in place into its underlying sub-items.
+
+        Args:
+            decompose_linked_items (bool, optional): also decompose linked items. Defaults to ``False``.
+
+        Returns:
+            bool: ``True`` if successful, ``False`` otherwise
+        """
+        return self._obj.DecomposeInPlace(decompose_linked_items)
 
     # /TODO: Add Stero and Fusion wrappers
 
@@ -699,6 +760,28 @@ class TimelineItem(FusionCompMixin, EffectMixin, GradeMixin):
         if options is None:
             return self._obj.ExportFrame(frame_offset)
         return self._obj.ExportFrame(frame_offset, options)
+
+    def export_thumbnails(
+        self,
+        frames: List[Union[int, "ThumbnailFrame"]],
+        options: Optional["ExportThumbnailsOptions"] = None,
+    ) -> "ExportThumbnailsResult":
+        """
+        Renders the given frames into a single grid image, filled in the order given
+
+        Args:
+            frames (List[Union[int, ThumbnailFrame]]): 0-based frame offsets from the item start;
+                ``{"frameOffset": int, "label": str}`` dicts override the drawn label per cell
+            options (dict, optional): ``outputType``, ``encodedImageFormat``, ``filePath``, ``maxDimension``
+                (caps the sheet's longer edge), ``quality``. Defaults to a base64 encoded jpg.
+
+        Returns:
+            dict: ``success``, ``error``, ``data`` (base64 image for ``"encodedString"``), ``width``,
+            ``height``, ``columns``, ``rows``
+        """
+        if options is None:
+            return self._obj.ExportThumbnails(frames)
+        return self._obj.ExportThumbnails(frames, options)
 
     def copy_attributes(
         self, timeline_items: List["TimelineItem"], options: "CopyAttributesOptions"

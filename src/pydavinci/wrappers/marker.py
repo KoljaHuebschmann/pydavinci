@@ -6,18 +6,23 @@ import pydavinci.logger as log
 
 if TYPE_CHECKING:
     from pydavinci.wrappers._resolve_stubs import (
+        PyRemoteCompoundClip,
         PyRemoteMediaPoolItem,
         PyRemoteTimeline,
         PyRemoteTimelineItem,
     )
+    from pydavinci.wrappers.compoundclip import CompoundClip
     from pydavinci.wrappers.mediapoolitem import MediaPoolItem
     from pydavinci.wrappers.timeline import Timeline
     from pydavinci.wrappers.timelineitem import TimelineItem
 
-    PydavinciParent: TypeAlias = Union[TimelineItem, Timeline, MediaPoolItem]
+    PydavinciParent: TypeAlias = Union[TimelineItem, Timeline, MediaPoolItem, CompoundClip]
 
     RemoteMarkerParent: TypeAlias = Union[
-        PyRemoteMediaPoolItem, PyRemoteTimeline, PyRemoteTimelineItem
+        PyRemoteMediaPoolItem,
+        PyRemoteTimeline,
+        PyRemoteTimelineItem,
+        PyRemoteCompoundClip,
     ]
 
 

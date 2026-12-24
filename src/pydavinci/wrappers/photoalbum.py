@@ -3,7 +3,11 @@ from typing import TYPE_CHECKING, Any, List, Optional
 from pydavinci.utils import as_list, get_resolveobjs, is_resolve_obj
 
 if TYPE_CHECKING:
-    from pydavinci.wrappers._resolve_stubs import PyRemotePhotoAlbum
+    from pydavinci.wrappers._resolve_stubs import (
+        ExportThumbnailsOptions,
+        ExportThumbnailsResult,
+        PyRemotePhotoAlbum,
+    )
     from pydavinci.wrappers.graph import Graph
     from pydavinci.wrappers.mediapoolitem import MediaPoolItem
     from pydavinci.wrappers.photoalbumitem import PhotoAlbumItem
@@ -103,6 +107,25 @@ class PhotoAlbum:
 
         item = self._obj.GetMediaPoolItem()
         return MediaPoolItem(item) if item else None
+
+    def export_thumbnails(
+        self, photo_indices: List[int], options: Optional["ExportThumbnailsOptions"] = None
+    ) -> "ExportThumbnailsResult":
+        """
+        Renders the photos at ``photo_indices`` into a single grid image, one cell per photo
+
+        Args:
+            photo_indices (List[int]): 1-based album positions, each ``<= len(photos)``
+            options (dict, optional): ``outputType``, ``encodedImageFormat``, ``filePath``, ``maxDimension``
+                (caps the sheet's longer edge), ``quality``. Defaults to a base64 encoded jpg.
+
+        Returns:
+            dict: ``success``, ``error``, ``data`` (base64 image for ``"encodedString"``), ``width``,
+            ``height``, ``columns``, ``rows``
+        """
+        if options is None:
+            return self._obj.ExportThumbnails(photo_indices)
+        return self._obj.ExportThumbnails(photo_indices, options)
 
     def grab_still(self) -> Any:
         """

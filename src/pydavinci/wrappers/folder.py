@@ -139,7 +139,9 @@ class Folder:
         """
         return self._obj.ClearAudioClassification()
 
-    def analyze_for_intellisearch(self, identify_faces: bool = False, better_mode: bool = False) -> bool:
+    def analyze_for_intellisearch(
+        self, identify_faces: bool = False, better_mode: bool = False
+    ) -> bool:
         """
         Performs IntelliSearch analysis on all clips in this folder (Resolve Studio),
         see ``MediaPoolItem.analyze_for_intellisearch``

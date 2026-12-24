@@ -15,12 +15,13 @@ from pydavinci.wrappers.marker import MarkerCollection
 from pydavinci.wrappers.settings.constructor import get_tl_settings
 from pydavinci.wrappers.timelineitem import TimelineItem
 
-
 if TYPE_CHECKING:
     from pydavinci.wrappers._resolve_stubs import (
         AutoAlignOptions,
         AutoCaptionSettings,
         ExportFrameOptions,
+        ExportThumbnailsOptions,
+        ExportThumbnailsResult,
         NormalizeAudioOptions,
         OutputBlanking,
         PyRemoteTimeline,
@@ -184,6 +185,18 @@ class Timeline:
         return [
             TimelineItem(x) for x in as_list(self._obj.GetItemListInTrack(track_type, track_index))
         ]
+
+    def items_by_unique_ids(self, unique_ids: List[str]) -> List["TimelineItem"]:
+        """
+        Gets the ``TimelineItem``s matching each id of ``unique_ids``, in the same order
+
+        Args:
+            unique_ids (List[str]): unique item ids to look up
+
+        Returns:
+            (List[TimelineItem]): items whose ``GetUniqueId()`` matches, without entries where there is no match
+        """
+        return [TimelineItem(x) for x in as_list(self._obj.GetItemsByUniqueIds(unique_ids)) if x]
 
     def grab_all_stills(self, still_frame_source: int) -> List["GalleryStill"]:
         """
@@ -652,6 +665,23 @@ class Timeline:
             return self._obj.ExportFrame(frame_offset)
         return self._obj.ExportFrame(frame_offset, options)
 
+    def export_thumbnails(
+        self, frames: List[int], options: Optional["ExportThumbnailsOptions"] = None
+    ) -> "ExportThumbnailsResult":
+        """
+        Renders ``frames`` into a single grid image
+
+        Args:
+            frames (List[int]): 0-based frame offsets from the timeline start, filled in the given order
+            options (dict, optional): same as ``export_frame``
+
+        Returns:
+            dict: ``success``, ``error`` and ``data`` (base64 image for ``"encodedString"``)
+        """
+        if options is None:
+            return self._obj.ExportThumbnails(frames)
+        return self._obj.ExportThumbnails(frames, options)
+
     # --- tracks ----------------------------------------------------------------------------------
 
     def add_track(self, track_type: str, sub_track_type: Optional[str] = None) -> bool:
@@ -996,7 +1026,9 @@ class Timeline:
         return self._obj.DetectSceneCuts()
 
     def analyze_dolby_vision(
-        self, timeline_items: List["TimelineItem"], analysis_type: Optional[Union[str, float]] = None
+        self,
+        timeline_items: List["TimelineItem"],
+        analysis_type: Optional[Union[str, float]] = None,
     ) -> bool:
         """
         Analyzes Dolby Vision on ``timeline_items``

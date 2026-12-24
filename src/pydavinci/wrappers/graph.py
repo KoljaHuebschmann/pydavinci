@@ -159,6 +159,18 @@ class Graph:
         """
         return self._obj.SetNodeEnabled(node_index, enabled)
 
+    def get_node_enabled(self, node_index: int) -> bool:
+        """
+        Returns whether node ``node_index`` is enabled (``1 <= node_index <= node_count``)
+
+        Args:
+            node_index (int): node index
+
+        Returns:
+            bool: ``True`` if the node is enabled
+        """
+        return self._obj.GetNodeEnabled(node_index)
+
     def apply_arri_cdl_lut(self) -> bool:
         """
         Applies ARRI CDL and LUT
@@ -191,7 +203,10 @@ class Graph:
         if keyframe_mode is None:
             return self._obj.ApplyGradeFromDRX(drx_path, grade_mode, apply_to_all_layers)
         return self._obj.ApplyGradeFromDRX(
-            drx_path, grade_mode, apply_to_all_layers, constants.lookup("KEYFRAME_MODE_", keyframe_mode)
+            drx_path,
+            grade_mode,
+            apply_to_all_layers,
+            constants.lookup("KEYFRAME_MODE_", keyframe_mode),
         )
 
     def reset_all_grades(self) -> bool:

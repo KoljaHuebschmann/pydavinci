@@ -90,6 +90,21 @@ class Project:
 
         return timelines if timelines else None
 
+    def timeline_from_unique_id(self, unique_id: str) -> Optional["Timeline"]:
+        """
+        Returns the timeline whose ``unique_id`` matches ``Timeline.id``, or ``None``.
+
+        Args:
+            unique_id (str): unique ID of a timeline
+
+        Returns:
+            Optional[Timeline]: matching timeline, ``None`` if not found
+        """
+        from pydavinci.wrappers.timeline import Timeline
+
+        tl = self._obj.GetTimelineFromUniqueId(unique_id)
+        return Timeline(tl) if tl else None
+
     @property
     def name(self) -> str:
         """
@@ -214,6 +229,41 @@ class Project:
         else:
             return self._obj.StartRendering(job_ids, isInteractiveMode=interactive)
 
+    def set_remote_workstation(self, job_id: str, hostname: str) -> bool:
+        """
+        Sets the remote system a render job renders on (requires a distributed network setup).
+
+        Args:
+            job_id (str): render job id
+            hostname (str): ``"*"`` for any available remote system, ``""`` to render locally
+
+        Returns:
+            bool: ``True`` if successful, ``False`` otherwise
+        """
+        return self._obj.SetRenderJobRemoteWorkstation(job_id, hostname)
+
+    def get_remote_workstation(self, job_id: str) -> str:
+        """
+        Gets the remote system a render job renders on. ``"*"`` means any available remote system,
+        ``""`` local and ``"?"`` unknown system.
+
+        Args:
+            job_id (str): render job id
+
+        Returns:
+            str: hostname
+        """
+        return self._obj.GetRenderJobRemoteWorkstation(job_id)
+
+    def remote_rendering_workstations(self) -> List[str]:
+        """
+        Returns the hostnames of systems available for remote rendering.
+
+        Returns:
+            list: hostnames
+        """
+        return as_list(self._obj.GetRemoteRenderingWorkstations())
+
     def stop_render(self) -> None:
         """
         Stops all rendering.
@@ -313,10 +363,8 @@ class Project:
         elif "single" in mode:
             return self._obj.SetCurrentRenderMode(1)
         else:
-            raise ValueError(
-                'Render mode must be "single" or "individual", \
-                for single clip and individual clips, respectively.'
-            )
+            raise ValueError('Render mode must be "single" or "individual", \
+                for single clip and individual clips, respectively.')
 
     def available_resolutions(
         self, format: Optional[str] = None, codec: Optional[str] = None
@@ -860,7 +908,9 @@ class Project:
         """
         from pydavinci.wrappers.photoalbum import PhotoAlbum
 
-        albums = [self._obj.GetPhotoAlbumByIndex(i + 1) for i in range(self._obj.GetPhotoAlbumCount())]
+        albums = [
+            self._obj.GetPhotoAlbumByIndex(i + 1) for i in range(self._obj.GetPhotoAlbumCount())
+        ]
         return [PhotoAlbum(x) for x in albums if x]
 
     @property
