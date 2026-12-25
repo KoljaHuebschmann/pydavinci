@@ -274,6 +274,42 @@ class Resolve:
 
         return Gallery(self._obj.GetGallery())
 
+    def extras_packages(self) -> List[Dict[str, Any]]:
+        """
+        Returns the Extras Download Manager packages available for this system: optional packages, mostly AI
+        models, that Studio and AI functions require. Installation is queued asynchronously; poll here for status.
+
+        Returns:
+            List[dict]: ``ExtrasPackageInfo`` entries with keys ``name``, ``description``, ``status``
+            (``"installed"``, ``"downloading"``, ``"installing"``, ``"notInstalled"``), ``progress``,
+            ``downloadSize``, ``installedSize``
+        """
+        return as_list(self._obj.GetExtrasPackages())
+
+    def install_extras_package(self, name: str) -> bool:
+        """
+        Queues the installation of an Extras package (see ``extras_packages`` for names)
+
+        Args:
+            name (str): package name
+
+        Returns:
+            bool: ``True`` if the request was queued, ``False`` otherwise
+        """
+        return self._obj.InstallExtrasPackage(name)
+
+    def uninstall_extras_package(self, name: str) -> bool:
+        """
+        Queues the removal of an Extras package (see ``extras_packages`` for names) and cancels an ongoing download
+
+        Args:
+            name (str): package name
+
+        Returns:
+            bool: ``True`` if the request was queued, ``False`` otherwise
+        """
+        return self._obj.UninstallExtrasPackage(name)
+
     def set_high_priority(self, high_priority: bool = True) -> bool:
         """
         Sets the script execution priority to high or normal

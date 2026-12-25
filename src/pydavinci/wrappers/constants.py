@@ -12,13 +12,14 @@ constants.get("AUDIO_SYNC_TIMECODE")         # 1.0
 constants.lookup("AUDIO_SYNC_", "timecode")  # 1.0 - a string maps to a constant, a number is passed through
 ```
 
-The names declared below are the constants of DaVinci Resolve 21.1.2, typed for autocompletion - any other constant of
+The names declared below are the constants of DaVinci Resolve 21.2.2, typed for autocompletion - any other constant of
 the running Resolve works as well. Unknown names raise an ``AttributeError`` (Resolve itself answers them with ``None``).
 
 Wrapper methods that take an enumerated value (e.g.
 [``MediaPool.auto_sync_audio``][pydavinci.wrappers.mediapool.MediaPool.auto_sync_audio]) accept the constant or the
 name without its prefix (``"timecode"``).
 """
+
 from typing import Dict, Union
 
 import pydavinci.main
@@ -76,7 +77,7 @@ def __getattr__(name: str) -> float:
     return get(name)
 
 
-# Constants of DaVinci Resolve 21.1.2, grouped by the type alias of DaVinciResolveScript.pyi.
+# Constants of DaVinci Resolve 21.2.2, grouped by the type alias of DaVinciResolveScript.pyi.
 # Declared only - the values are looked up in the running Resolve by __getattr__.
 
 # KeyframeMode
@@ -125,6 +126,11 @@ PHOTO_SCALE_MEGAPIXELS: float
 # PhotoResolutionUnit
 PHOTO_RESOLUTION_UNIT_PPI: float
 PHOTO_RESOLUTION_UNIT_PPCM: float
+
+# FlatPass
+FLAT_PASS_OFF: float
+FLAT_PASS_WITH_CLIP_SETTINGS: float
+FLAT_PASS_ALWAYS_ON: float
 
 # AudioSyncSettingKey
 AUDIO_SYNC_MODE: float

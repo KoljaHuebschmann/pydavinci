@@ -1,11 +1,13 @@
 """Functions shared by [``TimelineItem``][pydavinci.wrappers.timelineitem.TimelineItem] and
 [``PhotoAlbumItem``][pydavinci.wrappers.photoalbumitem.PhotoAlbumItem]."""
+
 from typing import TYPE_CHECKING, Any, List, Optional, Union
 
 from pydavinci.utils import as_list, get_resolveobj, get_resolveobjs
 from pydavinci.wrappers import constants
 
 if TYPE_CHECKING:
+    from pydavinci.wrappers._resolve_stubs import CDL
     from pydavinci.wrappers.colorgroup import ColorGroup
     from pydavinci.wrappers.effect import Effect
     from pydavinci.wrappers.graph import Graph
@@ -266,3 +268,55 @@ class GradeMixin:
             bool: ``True`` if successful, ``False`` otherwise
         """
         return self._obj.LoadBurnInPreset(preset_name)
+
+    def apply_auto_color(self) -> bool:
+        """
+        Analyses the clip and applies automatic balance and grade for the frame the playhead is on
+        (or the first frame of the clip when it is not the current one). Replaces a previous auto color.
+
+        Returns:
+            bool: ``True`` if successful, ``False`` otherwise
+        """
+        return self._obj.ApplyAutoColor()
+
+    def set_auto_color_enabled(self, enabled: bool) -> bool:
+        """
+        Enables or disables the grade applied by ``apply_auto_color``
+
+        Args:
+            enabled (bool): ``True`` to enable, ``False`` to disable
+
+        Returns:
+            bool: ``True`` if successful, ``False`` otherwise
+        """
+        return self._obj.SetAutoColorEnabled(enabled)
+
+    def get_auto_color_enabled(self) -> Optional[bool]:
+        """
+        Whether auto color is applied and enabled
+
+        Returns:
+            Optional[bool]: ``True``/``False``, or ``None`` if the item has no auto color
+        """
+        return self._obj.GetAutoColorEnabled()
+
+    def clear_auto_color(self) -> bool:
+        """
+        Discards the applied auto-color grade
+
+        Returns:
+            bool: ``True`` if successful, ``False`` otherwise
+        """
+        return self._obj.ClearAutoColor()
+
+    def get_cdl(self, node_index: int) -> "CDL":
+        """
+        Returns the ASC CDL equivalent of the primaries of the node at ``node_index``, as a dict.
+
+        Args:
+            node_index (int): node index
+
+        Returns:
+            dict: CDL values (keys ``Slope``, ``Offset``, ``Power``, ``Saturation``)
+        """
+        return self._obj.GetCDL(node_index)

@@ -92,19 +92,19 @@ class Audio(BaseConfig):
 
 
 class Color(BaseConfig):
-    aces_gamut_compress_type: Optional[Literal["ACES reference gamut compress"]] = Field(default=None, 
-        alias="colorAcesGamutCompressType"
+    aces_gamut_compress_type: Optional[Literal["ACES reference gamut compress"]] = Field(
+        default=None, alias="colorAcesGamutCompressType"
     )
     aces_idt: str = Field(alias="colorAcesIDT")
     aces_node_lut_processing_space: Literal["acesAp0Linear", "acesccAp1"] = Field(
         alias="colorAcesNodeLUTProcessingSpace"
     )
     aces_odt: str = Field(alias="colorAcesODT")
-    gallery_stills_location: Optional[Union[DirectoryPath, str]] = Field(default=None, 
-        alias="colorGalleryStillsLocation"
+    gallery_stills_location: Optional[Union[DirectoryPath, str]] = Field(
+        default=None, alias="colorGalleryStillsLocation"
     )
-    gallery_stills_naming_custom_pattern: Optional[str] = Field(default=None, 
-        alias="colorGalleryStillsNamingCustomPattern"
+    gallery_stills_naming_custom_pattern: Optional[str] = Field(
+        default=None, alias="colorGalleryStillsNamingCustomPattern"
     )
     gallery_stills_naming_enabled: bool = Field(alias="colorGalleryStillsNamingEnabled")
     gallery_stills_naming_pattern: Literal[
@@ -124,20 +124,24 @@ class Color(BaseConfig):
         alias="colorKeyframeDynamicsStartProfile", ge=0, le=11
     )
     color_luminance_mixer_default_zero: bool = Field(alias="colorLuminanceMixerDefaultZero")
-    color_science_mode: Literal[
-        "davinciYRGB", "davinciYRGBColorManagedv2", "acescc", "acescct"
-    ] = Field(alias="colorScienceMode")
+    color_science_mode: Literal["davinciYRGB", "davinciYRGBColorManagedv2", "acescc", "acescct"] = (
+        Field(alias="colorScienceMode")
+    )
     color_space_input: str = Field(alias="colorSpaceInput")
     color_space_input_gamma: Optional[str] = Field(default=None, alias="colorSpaceInputGamma")
     color_space_output: str = Field(alias="colorSpaceOutput")
     color_space_output_gamma: Optional[str] = Field(default=None, alias="colorSpaceOutputGamma")
-    color_space_output_gamut_mapping: Optional[str] = Field(default=None, alias="colorSpaceOutputGamutMapping")
+    color_space_output_gamut_mapping: Optional[str] = Field(
+        default=None, alias="colorSpaceOutputGamutMapping"
+    )
     color_space_output_gamut_saturation_knee: float = Field(
         alias="colorSpaceOutputGamutSaturationKnee"
     )
     color_space_output_gamut_saturation_max: str = Field(alias="colorSpaceOutputGamutSaturationMax")
     color_space_output_tone_luminance_max: int = Field(alias="colorSpaceOutputToneLuminanceMax")
-    color_space_output_tone_mapping: Optional[str] = Field(default=None, alias="colorSpaceOutputToneMapping")
+    color_space_output_tone_mapping: Optional[str] = Field(
+        default=None, alias="colorSpaceOutputToneMapping"
+    )
     color_space_timeline: str = Field(alias="colorSpaceTimeline")
     color_space_timeline_gamma: Optional[str] = Field(default=None, alias="colorSpaceTimelineGamma")
     use_bgr_pixel_order_for_dpx: bool = Field(alias="colorUseBGRPixelOrderForDPX")
@@ -189,7 +193,9 @@ class Perf(BaseConfig):
     auto_render_cache_enable: bool = Field(alias="perfAutoRenderCacheEnable")
     auto_render_cache_fu_effect: bool = Field(alias="perfAutoRenderCacheFuEffect")
     auto_render_cache_transition: bool = Field(alias="perfAutoRenderCacheTransition")
-    cache_clips_location: Optional[Union[Path, str]] = Field(default=None, alias="perfCacheClipsLocation")
+    cache_clips_location: Optional[Union[Path, str]] = Field(
+        default=None, alias="perfCacheClipsLocation"
+    )
     optimised_codec: Literal[
         "rgb",
         "dnxhd_444_12b",
@@ -319,14 +325,14 @@ class ProjectUniqueSettings(BaseConfig):
     timeline_frame_rate_mismatch_behavior: Literal["fcp7", "fcpx", "none", "resolve"] = Field(
         alias="timelineFrameRateMismatchBehavior"
     )
-    timeline_input_res_mismatch_custom_preset: Optional[str] = Field(default=None, 
-        alias="timelineInputResMismatchCustomPreset"
+    timeline_input_res_mismatch_custom_preset: Optional[str] = Field(
+        default=None, alias="timelineInputResMismatchCustomPreset"
     )
     timeline_input_res_mismatch_use_custom_preset: str = Field(
         alias="timelineInputResMismatchUseCustomPreset"
     )
-    timeline_output_res_mismatch_custom_preset: Optional[str] = Field(default=None, 
-        alias="timelineOutputResMismatchCustomPreset"
+    timeline_output_res_mismatch_custom_preset: Optional[str] = Field(
+        default=None, alias="timelineOutputResMismatchCustomPreset"
     )
     timeline_output_res_mismatch_use_custom_preset: bool = Field(
         alias="timelineOutputResMismatchUseCustomPreset"
@@ -340,17 +346,17 @@ class ProjectUniqueSettings(BaseConfig):
 class TimelineMeta(BaseConfig):
     drop_frame_timecode: bool = Field(alias="timelineDropFrameTimecode")
     frame_rate: float = Field(alias="timelineFrameRate")
-    input_res_mismatch_behavior: Literal[
-        "centerCrop", "scaleToCrop", "scaleToFit", "stretch"
-    ] = Field(alias="timelineInputResMismatchBehavior")
+    input_res_mismatch_behavior: Literal["centerCrop", "scaleToCrop", "scaleToFit", "stretch"] = (
+        Field(alias="timelineInputResMismatchBehavior")
+    )
     interlace_processing: bool = Field(alias="timelineInterlaceProcessing")
     output_pixel_aspect_ratio: Literal["square", "cinemascope"] = Field(
         alias="timelineOutputPixelAspectRatio"
     )
     output_res_match_timeline_res: bool = Field(alias="timelineOutputResMatchTimelineRes")
-    output_res_mismatch_behavior: Literal[
-        "centerCrop", "scaleToCrop", "scaleToFit", "stretch"
-    ] = Field(alias="timelineOutputResMismatchBehavior")
+    output_res_mismatch_behavior: Literal["centerCrop", "scaleToCrop", "scaleToFit", "stretch"] = (
+        Field(alias="timelineOutputResMismatchBehavior")
+    )
     output_resolution_height: int = Field(alias="timelineOutputResolutionHeight", ge=1)
     output_resolution_width: int = Field(alias="timelineOutputResolutionWidth", ge=1)
     pixel_aspect_ratio: Literal["square", "cinemascope"] = Field(alias="timelinePixelAspectRatio")

@@ -2,10 +2,15 @@ from typing import TYPE_CHECKING, Any, Dict, List, Optional
 
 # from pydavinci.wrappers._basewrappers import BaseResolveWrapper
 from pydavinci.main import resolve_obj
+from pydavinci.utils import as_list
 from pydavinci.wrappers.project import Project
 
 if TYPE_CHECKING:
-    from pydavinci.wrappers._resolve_stubs import CloudSettings, PyRemoteProjectManager
+    from pydavinci.wrappers._resolve_stubs import (
+        CloudSettings,
+        ProjectLibraryInfo,
+        PyRemoteProjectManager,
+    )
 
 # import fusionscript as dvr_script
 
@@ -20,7 +25,9 @@ class ProjectManager:
 
         self._obj: PyRemoteProjectManager = resolve_obj.GetProjectManager()
 
-    def create_project(self, project_name: str, media_location_path: Optional[str] = None) -> Project:
+    def create_project(
+        self, project_name: str, media_location_path: Optional[str] = None
+    ) -> Project:
         """
         Creates a project with ``project_name`` and loads it
 
@@ -376,3 +383,42 @@ class ProjectManager:
             list of databases
         """
         return self._obj.GetDatabaseList()
+
+    @property
+    def current_project_library(self) -> "ProjectLibraryInfo":
+        """
+        Gets or sets the current project library connection.
+
+        Setting switches the library (e.g. ``{'ProjectLibraryType': 'Network', 'ProjectLibraryName': 'My Library'}``),
+        closing any open project.
+
+        Returns:
+            dict: ``{'ProjectLibraryType': str, 'ProjectLibraryName': str}``, plus optional ``IpAddress``
+            for network libraries
+        """
+        return self._obj.GetCurrentProjectLibrary()
+
+    @current_project_library.setter
+    def current_project_library(self, library_info: "ProjectLibraryInfo") -> bool:
+        """
+        Sets the current project library connection.
+
+        Args:
+            library_info (dict): ``{'ProjectLibraryType': str, 'ProjectLibraryName': str}``, plus optional
+                ``IpAddress`` for network libraries
+
+        Returns:
+            bool: ``True`` if successful, ``False`` otherwise
+        """
+        return self._obj.SetCurrentProjectLibrary(library_info)
+
+    @property
+    def project_libraries(self) -> List["ProjectLibraryInfo"]:
+        """
+        Gets all project libraries added to Resolve.
+
+        Returns:
+            List[dict]: ``ProjectLibraryInfo`` entries (``ProjectLibraryType``, ``ProjectLibraryName``,
+            optional ``IpAddress``)
+        """
+        return as_list(self._obj.GetProjectLibraryList())
